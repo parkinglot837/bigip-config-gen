@@ -18,10 +18,14 @@ The toolset consists of two standalone scripts:
 Run directly on any Linux server with Python 3.8+ and access to the BIG-IP management interface.
 
 ```bash
-# Clone or copy the project files to your Linux server
+# 1. Clone or navigate to the project directory
 cd bigip-config-gen
 
-# Install required dependencies
+# 2. Create and activate a Python 3 virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Install required dependencies inside the virtual environment
 pip install -r requirements.txt
 ```
 
@@ -60,15 +64,42 @@ Generate a configuration artifact for 1000 Virtual Servers named `vs_test01_0001
 
 ---
 
+## Setting Credentials Once Per Session (Non-Persistent)
+
+To avoid typing the BIG-IP target IP, username, and password every time, you can set them in your active terminal session memory using `set_env.sh`.
+
+```bash
+source set_env.sh
+```
+
+This will interactively prompt you for:
+- **BIG-IP Host / IP address** (`BIGIP_HOST`)
+- **Username** (`BIGIP_USER`)
+- **Password** (`BIGIP_PASS`)
+
+> [!NOTE]
+> **Security & Memory Isolation**: These variables live strictly in your active terminal session's memory (RAM). As soon as you close the terminal window or restart the OS, the variables disappear completely.
+
+Alternatively, you can manually export them in your active terminal:
+```bash
+export BIGIP_HOST="192.168.1.245"
+export BIGIP_USER="admin"
+export BIGIP_PASS="mysecretpassword"
+```
+
+---
+
 ### Step 2: Provision Configuration on BIG-IP (`configure_bigip.py`)
 
-Ingest the generated configuration file to provision objects into your target BIG-IP:
+If environment variables are set, simply run:
+```bash
+./configure_bigip.py -f bigip_config_test01.json -k
+```
 
+Or pass them explicitly as CLI flags:
 ```bash
 ./configure_bigip.py -f bigip_config_test01.json -b 192.168.1.245 -u admin -k
 ```
-
-> You will be prompted to enter the BIG-IP admin password securely if `-p` is omitted.
 
 #### Command Options (`configure_bigip.py`):
 | Option | Short | Description | Default |

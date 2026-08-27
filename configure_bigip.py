@@ -218,14 +218,18 @@ def main():
     parser.add_argument(
         "-f", "--config-file", required=True, help="Path to config JSON artifact file"
     )
+    env_host = os.getenv("BIGIP_HOST") or os.getenv("BIGIP_TARGET")
+    env_user = os.getenv("BIGIP_USER") or os.getenv("BIGIP_USERNAME") or "admin"
+    env_pass = os.getenv("BIGIP_PASS") or os.getenv("BIGIP_PASSWORD")
+
     parser.add_argument(
-        "-b", "--host", required=True, help="BIG-IP Hostname or Management IP address"
+        "-b", "--host", default=env_host, help="BIG-IP Hostname or Management IP address (env: BIGIP_HOST)"
     )
     parser.add_argument(
-        "-u", "--username", default="admin", help="BIG-IP admin username (default: admin)"
+        "-u", "--username", default=env_user, help="BIG-IP admin username (default: admin, env: BIGIP_USER)"
     )
     parser.add_argument(
-        "-p", "--password", help="BIG-IP admin password (prompts if omitted)"
+        "-p", "--password", default=env_pass, help="BIG-IP admin password (env: BIGIP_PASS)"
     )
     parser.add_argument(
         "-k", "--insecure", action="store_true", help="Disable SSL certificate verification"
@@ -242,6 +246,9 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if not args.host:
+        sys.exit("Error: BIG-IP host/IP is required. Specify via -b/--host or set BIGIP_HOST environment variable.")
 
     if not os.path.exists(args.config_file):
         sys.exit(f"Error: Config file '{args.config_file}' not found.")
